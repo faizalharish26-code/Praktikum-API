@@ -11,13 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasColumn('blogs', 'user_id')) {
+        if (! Schema::hasColumn('blogs', 'user_id')) {
             Schema::table('blogs', function (Blueprint $table) {
                 $table->unsignedBigInteger('user_id')->nullable();
             });
         }
 
-        if (!Schema::hasColumn('users', 'role')) {
+        if (! Schema::hasColumn('users', 'role')) {
             Schema::table('users', function (Blueprint $table) {
                 $table->string('role')->after('password')->nullable();
             });
@@ -35,7 +35,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasColumn('users', 'role')) {
+        if (Schema::hasColumn('users', 'role')) {
             Schema::table('users', function (Blueprint $table) {
                 $table->dropColumn('role');
             });

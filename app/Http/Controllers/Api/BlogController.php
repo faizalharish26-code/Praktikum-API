@@ -3,99 +3,87 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\StoreBlogRequest;
+use App\Http\Requests\Api\UpdateBlogRequest;
+use App\Http\Resources\BlogResource;
 use App\Models\Blog;
-use Illuminate\Http\Request;
-use App\Trait\EnsureOwnerTrait;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Gate;
 
 class BlogController extends Controller
 {
-
-    use EnsureOwnerTrait;
-
-    // BREAD
-    // B = BROWSE (menampilkan list data)
-    // R = READ (menampilkan detail data)
-    // E = EDIT (mengubah data)
-    // A = ADD (menambahkan data)
-    // D = DELETE (menghapus data)
-
-    // blogs : untuk menampikan semua data blogs (GET)
-    // B (Browse): MENAMPILKAN LISTS DARIPADA BLOG YANG ADA DI DATABASE
-    public function browse(Request $request)
+    /**
+     * Browse all blog posts with their authors.
+     */
+    public function browse(): JsonResponse
     {
         $blogs = Blog::with('user:id,name')
-                    ->get()
-                    ->transform(function($query) {
-                        return [
-                            'id' => $query->id,
-                            'title' => $query->title,
-                            'content' => $query->content,
-                            'date' => $query->created_at?->diffForHumans(),
-                            'user' => [
-                                'id' => $query->user?->id,
-                                'name' => $query->user?->name,
-                            ],
-                        ];
-                    });
+            ->latest('id')
+            ->get();
 
         return response()->json([
-            'data' => $blogs
+            'data' => BlogResource::collection($blogs),
         ]);
     }
 
-    // blog/{id} : untuk menampilkan data blog berdasarkan id (GET)
-    // R (Read): MENAMPILKAN DETAIL DATA BLOG BERDASARKAN ID
-    public function read($id, Request $request) {
-        $blog = Blog::findOrFail($id);
-        $this->ensureOwner($request, $blog);
+    /**
+     * Show a single blog post detail if authorized.
+     */
+    public function read(Blog $blog): JsonResponse
+    {
+        Gate::authorize('view', $blog);
+
+        $blog->load('user:id,name');
 
         return response()->json([
-            'message' => "Detail blog berhasil ditampilkan",
-            'data' => $blog
+            'message' => 'Detail blog berhasil ditampilkan',
+            'data' => new BlogResource($blog),
         ]);
     }
 
-     // blog/{id} : untuk mengupdate data blog berdasarkan id (PUT)
-    // E (Edit): MENGUBAH DATA BLOG BERDASARKAN ID
-    public function edit($id, Request $request) {
-        $blog = Blog::findOrFail($id);
-        $this->ensureOwner($request, $blog);
+    /**
+     * Create a new blog post owned by the authenticated user.
+     */
+    public function add(StoreBlogRequest $request): JsonResponse
+    {
+        Gate::authorize('create', Blog::class);
 
-        $blog->update([
-            'title' => request()->get('title'),
-            'content' => request()->get('content'),
-        ]);
+        $blog = $request->user()->blogs()->create($request->validated());
+        $blog->load('user:id,name');
 
         return response()->json([
-            'message' => "Blog berhasil diubah",
+            'message' => 'Blog berhasil ditambahkan',
+            'data' => new BlogResource($blog),
+        ], 201);
+    }
+
+    /**
+     * Update an existing blog post if authorized.
+     */
+    public function edit(UpdateBlogRequest $request, Blog $blog): JsonResponse
+    {
+        Gate::authorize('update', $blog);
+
+        $blog->update($request->validated());
+        $blog->load('user:id,name');
+
+        return response()->json([
+            'message' => 'Blog berhasil diubah',
+            'data' => new BlogResource($blog),
         ]);
     }
 
+    /**
+     * Delete an existing blog post if authorized.
+     */
+    public function delete(Blog $blog): JsonResponse
+    {
+        Gate::authorize('delete', $blog);
 
-    // blogs : untuk menambahkan data blog baru (POST)
-    // A (Add): MENAMBAHKAN DATA BLOG BARU KE DALAM DATABASE
-    public function add(Request $request) {
-        $blog = Blog::create([
-            'title' => request()->get('title'),
-            'content' => request()->get('content'),
-        ]);
-
-        return response()->json([
-            'message' => "Blog berhasil ditambahkan",
-            'data' => $blog
-        ]);
-    }
-
-    // blog/{id} : untuk menghapus data blog berdasarkan id (DELETE)
-    // D (Delete): MENGHAPUS DATA BLOG BERDASARKAN ID
-    public function delete($id, Request $request) {
-        $blog = Blog::findOrFail($id);
-        $this->ensureOwner($request, $blog);
-        
         $blog->delete();
 
         return response()->json([
-            'message' => "Blog berhasil dihapus",
+            'message' => 'Blog berhasil dihapus',
         ]);
-    }   
+    }
 }

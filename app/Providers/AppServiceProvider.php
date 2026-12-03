@@ -21,8 +21,4 @@ class AppServiceProvider extends ServiceProvider
     {
         //
     }
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> e6601b8bb99b980021e93ed7f99918698ed90182

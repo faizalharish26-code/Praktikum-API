@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\Blog;
+use App\Models\Buku;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -15,11 +17,26 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $admin = User::factory()->admin()->create([
+            'name' => 'Admin Praktikum',
+            'email' => 'admin@example.com',
+        ]);
 
-        User::factory()->create([
+        $user = User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
+        ]);
+
+        Blog::factory()->count(2)->create(['user_id' => $admin->id]);
+        Blog::factory()->count(2)->create(['user_id' => $user->id]);
+
+        Buku::factory()->create([
+            'judul' => 'Pemrograman Web dengan Laravel 13',
+            'penulis' => 'Budi Santoso',
+        ]);
+        Buku::factory()->create([
+            'judul' => 'Panduan Praktis REST API & Microservices',
+            'penulis' => 'Ahmad Ripaldi',
         ]);
     }
 }

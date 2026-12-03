@@ -1,0 +1,262 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "API Data Buku - UTS Interoperabilitas",
+    "description": "Dokumentasi REST API pengolahan data buku berbasis Laravel 11",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8000/api",
+      "description": "Server Lokal Laravel"
+    }
+  ],
+  "paths": {
+    "/buku": {
+      "get": {
+        "summary": "Menampilkan seluruh buku",
+        "responses": {
+          "200": {
+            "description": "Berhasil mengambil data seluruh buku",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": true,
+                  "message": "Data seluruh buku berhasil diambil",
+                  "data": [
+                    {
+                      "id": 1,
+                      "judul": "Pemrograman Web dengan Laravel 11",
+                      "penulis": "Budi Santoso",
+                      "created_at": "2026-10-09T05:00:00.000000Z",
+                      "updated_at": "2026-10-09T05:00:00.000000Z"
+                    },
+                    {
+                      "id": 2,
+                      "judul": "Panduan Praktis REST API & Microservices",
+                      "penulis": "Ahmad Ripaldi",
+                      "created_at": "2026-10-09T05:10:00.000000Z",
+                      "updated_at": "2026-10-09T05:10:00.000000Z"
+                    },
+                    {
+			"id": 3,
+			"judul": "Mobile developer",
+			"penulis": "Eko Subardjo",
+			"created_at": "2026-10-09T05:32:21.000000Z",
+			"updated_at": "2026-10-09T05:41:02.000000Z"
+		},
+		{
+			"id": 4,
+			"judul": "Struktur Data dan Algoritma Dasar",
+			"penulis": "I Wayan Suardinata",
+			"created_at": "2026-10-09T05:32:31.000000Z",
+			"updated_at": "2026-10-09T05:32:31.000000Z"
+		},
+		{
+			"id": 5,
+			"judul": "Desain Basis Data MySQL untuk Pemula",
+			"penulis": "Furiansyah Dipraja",
+			"created_at": "2026-10-09T05:32:39.000000Z",
+			"updated_at": "2026-10-09T05:32:39.000000Z"
+		}
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Menambahkan buku baru",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "judul": { "type": "string", "example": "Struktur Data dan Algoritma Dasar" },
+                  "penulis": { "type": "string", "example": "I Wayan Suardinata" }
+                },
+                "required": ["judul", "penulis"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Buku berhasil ditambahkan",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": true,
+                  "message": "Data buku berhasil ditambahkan",
+                  "data": {
+                    "id": 3,
+                    "judul": "Struktur Data dan Algoritma Dasar",
+                    "penulis": "I Wayan Suardinata",
+                    "created_at": "2026-10-09T05:20:00.000000Z",
+                    "updated_at": "2026-10-09T05:20:00.000000Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validasi gagal / request tidak lengkap",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": false,
+                  "message": "Validasi gagal",
+                  "errors": {
+                    "judul": ["Judul buku wajib diisi."],
+                    "penulis": ["Penulis buku wajib diisi."]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/buku/{id}": {
+      "get": {
+        "summary": "Menampilkan detail buku berdasarkan ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail buku berhasil ditemukan",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": true,
+                  "message": "Detail buku berhasil ditemukan",
+                  "data": {
+                    "id": 1,
+                    "judul": "Pemrograman Web dengan Laravel 11",
+                    "penulis": "Budi Santoso",
+                    "created_at": "2026-10-09T05:00:00.000000Z",
+                    "updated_at": "2026-10-09T05:00:00.000000Z"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Data buku tidak ditemukan",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": false,
+                  "message": "Data buku tidak ditemukan"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Mengubah data buku berdasarkan ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "judul": { "type": "string", "example": "Pemrograman Web Modern Laravel 11" },
+                  "penulis": { "type": "string", "example": "Budi Santoso, M.T." }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Data buku berhasil diubah",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": true,
+                  "message": "Data buku berhasil diubah",
+                  "data": {
+                    "id": 1,
+                    "judul": "Pemrograman Web Modern Laravel 11",
+                    "penulis": "Budi Santoso, M.T.",
+                    "created_at": "2026-10-09T05:00:00.000000Z",
+                    "updated_at": "2026-10-09T05:30:00.000000Z"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Data buku tidak ditemukan",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": false,
+                  "message": "Data buku tidak ditemukan"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Menghapus data buku berdasarkan ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data buku berhasil dihapus",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": true,
+                  "message": "Data buku berhasil dihapus"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Data buku tidak ditemukan",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": false,
+                  "message": "Data buku tidak ditemukan"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
